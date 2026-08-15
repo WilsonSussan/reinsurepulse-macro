@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1021" />
+  <meta name="description" content="Macro & reinsurance intelligence dashboard — live rates, bond yields, FX and gold, with a structured what-moved-and-why engine for a global MGA operations leader." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ReinsurePulse" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <title>ReinsurePulse — Macro &amp; Reinsurance Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M7 20c2-6 6-9 9-9s7 3 9 9' fill='none' stroke='%232dd4bf' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='2.4' fill='%232dd4bf'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="iconbtn menu-toggle" id="menuToggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="var(--accent)"/>
+          <path d="M7 21c2-7 6-10.5 9-10.5s7 3.5 9 10.5" fill="none" stroke="#06231f" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="16" cy="10.5" r="2.6" fill="#06231f"/>
+        </svg>
+        <div>
+          <div class="brand-name">ReinsurePulse</div>
+          <div class="brand-sub">Macro &amp; Reinsurance Intelligence</div>
+        </div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-meta" id="topbarMeta"></div>
+      <button class="iconbtn" id="refreshBtn" title="Refresh all feeds" aria-label="Refresh feeds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6M3 22v-6h6M3 16a9 9 0 0 1 15-6.7L21 8M21 8a9 9 0 0 0-15 6.7L3 16"/></svg>
+      </button>
+      <button class="iconbtn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-label">Intelligence</div>
+      <div class="nav-item active" data-view="macro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 5-6"/></svg>Macro Today</div>
+      <div class="nav-item" data-view="why"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>What Moved &amp; Why</div>
+      <div class="nav-label">Operations</div>
+      <div class="nav-item" data-view="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Reinsurance News <span class="nav-badge" id="newsBadge">—</span></div>
+      <div class="nav-item" data-view="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a9 9 0 0 0-9 9c0 5 4 9 9 9s9-4 9-9-4-9-9-9z"/><path d="M12 8v4M12 16h.01"/></svg>Catastrophe Watch <span class="nav-badge" id="catBadge">—</span></div>
+      <div class="nav-label">Compliance</div>
+      <div class="nav-item" data-view="regulation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Regulation & Sanctions</div>
+      <div class="nav-item" data-view="qa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01"/></svg>Ask Reinsurance</div>
+      <div class="nav-label">Growth</div>
+      <div class="nav-item" data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2z"/><path d="M4 6V4h12M9 14l2 2 4-4"/></svg>Daily Learning</div>
+      <div class="nav-item" data-view="coo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v6c0 1 4 3 9 3s9-2 9-3V7"/></svg>COO Toolkit</div>
+    </nav>
+
+    <!-- Main -->
+    <main class="main" id="main">
+      <!-- Macro Today -->
+      <section class="view active" id="view-macro">
+        <div class="view-head"><h1>Macro Today</h1><p>Live interest rates, government-bond yields, FX and gold a reinsurance professional needs each morning. Live values (with previous-day change) are fetched direct from official sources: <a class="inline-link" href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" target="_blank" rel="noopener">US Treasury</a>, <a class="inline-link" href="https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/html/index.en.html" target="_blank" rel="noopener">ECB</a>, <a class="inline-link" href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB FX</a>, <a class="inline-link" href="https://gold-api.com" target="_blank" rel="noopener">gold-api</a>.</p></div>
+        <div class="refresh-row"><span id="macroUpdated">Loading live market data…</span></div>
+        <div class="kpi-grid" id="macroKpis"></div>
+
+        <div class="panel" style="margin-bottom:14px"><div class="panel-head"><span class="dot live"></span><h2>Government bond yields</h2><span class="src">US Treasury · ECB</span></div><div class="panel-body" id="yieldTable"></div></div>
+        <div class="panel"><div class="panel-head"><span class="dot live"></span><h2>FX &amp; commodities</h2><span class="src">ECB · gold-api</span></div><div class="panel-body" id="fxGoldTable"></div></div>
+
+        <div class="panel"><div class="panel-head"><span class="dot linked"></span><h2>Policy rates &amp; macro indicators — official sources</h2><span class="src">linked, verify at source</span></div><div class="panel-body" style="padding:6px 10px"><div class="official-grid" id="officialLinks"></div></div></div>
+
+        <div class="panel"><div class="panel-head"><span class="dot"></span><h2>Why this matters to a reinsurer</h2></div><div class="panel-body" style="padding:16px 18px;font-size:13px;line-height:1.7;color:var(--text-dim)">
+          <p>Reinsurers are large investors; <b style="color:var(--text)">investment income</b> offsets the underwriting combined ratio. Central-bank rates (BoE, ECB, Fed) and government-bond yields drive both your investment return and the <b style="color:var(--text)">discounting of long-tail reserves</b> under Solvency II — the risk-free curve is built from these sovereign yields.</p>
+          <p>Cross-border reinsurance creates <b style="color:var(--text)">FX exposure</b>: premiums and claims in different currencies erode reserves. Match assets and liabilities by currency, and set tolerance limits for net open positions.</p>
+          <p style="margin-bottom:0">After large losses, reinsurers become capital-constrained and the market hardens — watch the renewal outlooks in the COO Toolkit, and reconcile any move here in <a class="inline-link" data-jump="why" href="#why">What Moved &amp; Why</a>.</p>
+        </div></div>
+
+        <div class="panel" style="margin-top:14px"><div class="panel-head"><span class="dot"></span><h2>Macro &amp; reinsurance concepts</h2><span class="src">searchable glossary</span></div><div class="panel-body" style="padding:14px 16px">
+          <input class="qa-input" id="glossarySearch" placeholder="Search a concept, e.g. yield curve, retrocession, VIX…" style="width:100%;margin-bottom:12px" />
+          <div class="glossary-grid" id="glossaryList"></div>
+        </div></div>
+
+        <div class="panel" style="margin-top:14px"><div class="panel-head"><span class="dot"></span><h2>Alerts &amp; watchlist</h2><span class="src">local · while tab is open</span></div><div class="panel-body" style="padding:14px 16px">
+          <p class="alert-note">Set a threshold for any live instrument. Alerts are checked each time data refreshes and fire an in-app banner plus a browser notification (if you allow it). They only run while this dashboard tab is open — true background push needs a backend (future V2).</p>
+          <div id="alertBanner" class="alert-banner" style="display:none"></div>
+          <div class="alert-builder">
+            <select id="alInstrument" class="qa-input"><option value="">Select instrument…</option></select>
+            <select id="alDirection" class="qa-input"><option value="above">rises above</option><option value="below">falls below</option></select>
+            <input id="alThreshold" class="qa-input" type="number" step="0.0001" placeholder="threshold value" style="width:150px" />
+            <button id="alAdd" class="btn">Add alert</button>
+          </div>
+          <div class="alert-list" id="alertList"></div>
+        </div></div>
+      </section>
+
+      <!-- What Moved & Why -->
+      <section class="view" id="view-why">
+        <div class="view-head"><h1>What Moved &amp; Why</h1><p>Pick a live market and see the structured breakdown. This never presents an interpretation as a fact — each statement is labelled by tier: <span class="tier t1">Tier 1 official</span>, <span class="tier t2">Tier 2 financial data</span>, or <span class="tier t3">Tier 3 interpretation</span>.</p></div>
+        <div class="qa-input-row" style="margin-bottom:14px">
+          <select class="qa-input" id="whyPicker" style="cursor:pointer"></select>
+          <button class="qa-btn" id="whyBtn">Explain this</button>
+        </div>
+        <div id="whyResult"><div class="qa-empty">Select a market above and choose “Explain this”.</div></div>
+        <div class="qa-note" style="margin-top:14px"><b>How to read this:</b> FACT and MARKET MOVE are observed from live data. POSSIBLE DRIVERS are the generic forces that normally move that market — not today’s cause. EVIDENCE NEEDED links the official releases, calendar and news you should check to establish the real driver. REINSURANCE IMPACT is interpretation, clearly separated.</div>
+      </section>
+
+      <!-- News -->
+      <section class="view" id="view-news">
+        <div class="view-head"><h1>Reinsurance & Insurance News</h1><p>Live headlines from the reinsurance, insurance-linked securities, and P&C markets. Cached locally so you can catch up on the latest major events even after a few hours away.</p></div>
+        <div class="refresh-row"><span id="newsUpdated">Loading…</span></div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><span class="dot live"></span><h2>Artemis — Cat Bonds & ILS</h2><span class="src">artemis.bm</span></div><div class="panel-body" id="feed-artemis"></div></div>
+          <div class="panel"><div class="panel-head"><span class="dot live"></span><h2>Reinsurance News</h2><span class="src">reinsurancene.ws</span></div><div class="panel-body" id="feed-reins"></div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><span class="dot live"></span><h2>Insurance Journal — Global P&C</h2><span class="src">insurancejournal.com</span></div><div class="panel-body" id="feed-ij" style="max-height:520px"></div></div>
+      </section>
+
+      <!-- Catastrophe -->
+      <section class="view" id="view-cat">
+        <div class="view-head"><h1>Catastrophe Watch</h1><p>Live natural-catastrophe signals: significant earthquakes (USGS, past day) and global disaster alerts (GDACS). Reconcile against your in-force exposure by zone before estimating recoveries.</p></div>
+        <div class="refresh-row"><span id="catUpdated">Loading…</span></div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><span class="dot live"></span><h2>Earthquakes M2.5+ (past day)</h2><span class="src">USGS</span></div><div class="panel-body" id="quakeList"></div></div>
+          <div class="panel"><div class="panel-head"><span class="dot live"></span><h2>GDACS Disaster Alerts</h2><span class="src">gdacs.org</span></div><div class="panel-body" id="gdacsList"></div></div>
+        </div>
+      </section>
+
+      <!-- Regulation -->
+      <section class="view" id="view-regulation">
+        <div class="view-head"><h1>Regulation & Sanctions</h1><p>Primary regulators and sanctions authorities you must work with as a cross-border reinsurer — Cayman, Guernsey, UK (FCA/PRA), Dubai (DIFC/ADGM), plus EU/US and global sanctions screening lists.</p></div>
+        <div class="grid-2-eq">
+          <div class="panel"><div class="panel-head"><span class="dot"></span><h2>Regulators & Domiciles</h2></div><div class="panel-body"><table class="table" id="regTable"></table></div></div>
+          <div class="panel"><div class="panel-head"><span class="dot"></span><h2>Sanctions Screening Lists</h2></div><div class="panel-body" style="padding:14px 16px;font-size:13px;line-height:1.7;color:var(--text-dim)">
+            <p>Screen cedents, insureds, beneficiaries and payment routes at <b style="color:var(--text)">bind and at claim</b>. Maintain an auditable sanctions log. Reinsurance contracts include a sanctions limitation & exclusion clause so cover does not apply to sanctioned exposure.</p>
+            <p>UK OFSI, US OFAC (SDN list) and the UN Consolidated List must all be checked. Build screening into the underwriting workflow — not a manual afterthought.</p>
+          </div></div>
+        </div>
+        <div class="panel" style="margin-top:14px"><div class="panel-head"><span class="dot"></span><h2>Key compliance reminders</h2></div><div class="panel-body" style="padding:14px 18px;font-size:13px;line-height:1.75;color:var(--text-dim)">
+          <p><b style="color:var(--text)">Fronting:</b> required where local law mandates a domestically-licensed insurer and bars direct cross-border insurance of local insureds — the fronting insurer issues the policy and cedes the risk to you.</p>
+          <p><b style="color:var(--text)">Data protection:</b> cross-border data movement is subject to UK/EU GDPR and local laws (e.g. India DPDP, China PIPL). Standardise data classification and transfer mapping across all offices.</p>
+          <p><b style="color:var(--text)">ABAC:</b> UK Bribery Act, US FCPA and French Sapin II criminalise bribery anywhere — including via brokers. Document broker onboarding due diligence.</p>
+          <p style="margin-bottom:0"><b style="color:var(--text)">Solvency II / UK:</b> reinsurers need SCR covering a 1-in-200-year shock. Third-country reinsurers need equivalence or a branch to write EU/UK business.</p>
+        </div></div>
+      </section>
+
+      <!-- Q&A -->
+      <section class="view" id="view-qa">
+        <div class="view-head"><h1>Ask Reinsurance</h1><p>Ask any reinsurance question — sanctions, fronting, regulations, treaty structures, brokers, capacity providers. Answers draw on a curated reinsurance knowledge base built for an MGA professional.</p></div>
+        <div class="qa-wrap">
+          <div class="qa-input-row">
+            <input class="qa-input" id="qaInput" placeholder="e.g. When do I need a fronting company? / Sanctions in reinsurance? / How to read a treaty statement?" />
+            <button class="qa-btn" id="qaBtn">Ask</button>
+          </div>
+          <div class="qa-chips" id="qaChips"></div>
+          <div class="panel"><div class="panel-body" id="qaResult"><div class="qa-empty">Type a question above or pick a topic to get started.</div></div></div>
+          <div class="qa-note"><b>Note:</b> this assistant searches a curated reinsurance knowledge base covering treaty mechanics, regulation (Cayman, Guernsey, UK FCA/PRA, Dubai DIFC/ADGM), sanctions, fronting, brokers, capacity and cat/ILS. For live answers on breaking news or a specific broker's current status, ask me directly in chat and I'll research it in real time.</div>
+        </div>
+      </section>
+
+      <!-- Learning -->
+      <section class="view" id="view-learn">
+        <div class="view-head"><h1>Daily Learning</h1><p>One focused tidbit each day. Follow for a month and you'll move from execution to fluency in treaty mechanics, cat modelling, regulation and cross-border operations — the foundation of a COO role.</p></div>
+        <div class="panel" style="margin-bottom:14px"><div class="panel-body" id="todayLesson"></div></div>
+        <div class="panel"><div class="panel-head"><span class="dot"></span><h2>30-Day Curriculum</h2></div><div class="panel-body" style="padding:12px"><div class="curriculum-grid" id="curriculumGrid"></div></div></div>
+      </section>
+
+      <!-- COO Toolkit -->
+      <section class="view" id="view-coo">
+        <div class="view-head"><h1>COO Toolkit</h1><p>Market watchlist, renewal calendar, and operating rhythm for running multi-location reinsurance operations as a single point of contact across all offices.</p></div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><span class="dot"></span><h2>Market & Reinsurer Watch</h2></div><div class="panel-body"><ul class="link-list" id="marketWatch"></ul></div></div>
+          <div class="panel"><div class="panel-head"><span class="dot"></span><h2>Renewal Calendar</h2></div><div class="panel-body"><table class="table" id="renewalTable"></table></div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><span class="dot"></span><h2>Operating Rhythm — Multi-Location COO</h2></div><div class="panel-body" style="padding:16px 18px;font-size:13px;line-height:1.7">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+            <div><div style="color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.06em">Daily</div><div style="color:var(--text-dim);margin-top:4px">Cash position · premium & claims intake · sanctions/AML alerts · cat event monitoring</div></div>
+            <div><div style="color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.06em">Weekly</div><div style="color:var(--text-dim);margin-top:4px">Bordereaux reconciliation · loss-ratio tracking · broker follow-up · open reserves review</div></div>
+            <div><div style="color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.06em">Monthly</div><div style="color:var(--text-dim);margin-top:4px">Management accounts · reserving review · capacity utilisation · sanctions audit log</div></div>
+            <div><div style="color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.06em">Quarterly</div><div style="color:var(--text-dim);margin-top:4px">Board reporting · ORSA / risk register · treaty performance · capacity map refresh</div></div>
+            <div><div style="color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.06em">Annually</div><div style="color:var(--text-dim);margin-top:4px">Treaty renewals (1.1/1.4/1.6/1.7) · external audit · regulatory returns · capital planning</div></div>
+          </div>
+          <p style="margin:14px 0 0;color:var(--text-mute);font-size:12px">Standardise reporting templates across every office so one dashboard reflects the whole group — that is the point of this tool.</p>
+        </div></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
