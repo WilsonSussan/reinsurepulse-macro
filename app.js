@@ -188,6 +188,19 @@
       const hist = out.EURUSD.hist.map((u, i) => { const g = out.EURGBP.hist[i]; return g ? u / g : null; }).filter(v => v != null);
       out.GBPUSD = { cur: out.EURUSD.cur / out.EURGBP.cur, prev: out.EURUSD.prev / out.EURGBP.prev, date: out.EURUSD.date, derived: true, hist };
     }
+    // Cross-rates derived from the ECB's daily EUR reference rates.
+    // EUR/USD ÷ EUR/INR = USD per INR; the reciprocal gives INR per USD.
+    if (out.EURUSD && out.EURINR) {
+      const hist = out.EURUSD.hist.map((u, i) => {
+        const r = out.EURINR.hist[i];
+        return r ? u / r : null;
+      }).filter(v => v != null);
+      const inrUsd = out.EURUSD.cur / out.EURINR.cur;
+      const inrUsdPrev = out.EURUSD.prev / out.EURINR.prev;
+      const usdInrHist = hist.map(v => v ? 1 / v : null).filter(v => v != null);
+      out.INRUSD = { cur: inrUsd, prev: inrUsdPrev, date: out.EURUSD.date, derived: true, hist };
+      out.USDINR = { cur: 1 / inrUsd, prev: 1 / inrUsdPrev, date: out.EURUSD.date, derived: true, hist: usdInrHist };
+    }
     return out;
   }
 
@@ -243,7 +256,7 @@
   }
 
   function renderFxGold() {
-    const rows = [["EURGBP","EUR / GBP",4],["GBPUSD","GBP / USD",4],["EURUSD","EUR / USD",4],["EURJPY","EUR / JPY",2],["EURCHF","EUR / CHF",4],["EURINR","EUR / INR",2],["EURAUD","EUR / AUD",4],["EURCAD","EUR / CAD",4],["EURSEK","EUR / SEK",4],["XAU","Gold (XAU)",2],["XAG","Silver (XAG)",2]];
+    const rows = [["EURGBP","EUR / GBP",4],["GBPUSD","GBP / USD",4],["EURUSD","EUR / USD",4],["USDINR","USD / INR",2],["INRUSD","INR / USD",6],["EURJPY","EUR / JPY",2],["EURCHF","EUR / CHF",4],["EURINR","EUR / INR",2],["EURAUD","EUR / AUD",4],["EURCAD","EUR / CAD",4],["EURSEK","EUR / SEK",4],["XAU","Gold (XAU)",2],["XAG","Silver (XAG)",2]];
     el("fxGoldTable").innerHTML = `<table class="macro-table"><thead><tr><th>Instrument</th><th>Value</th><th>Prev</th><th>Chg %</th><th>Dir</th><th>30D</th><th>As of</th><th>Src</th></tr></thead><tbody>` +
       rows.map(([k, lbl, dp]) => {
         if (k === "XAU" || k === "XAG") {
@@ -253,13 +266,13 @@
         const d = MACRO.fx[k];
         if (!d) return `<tr><td class="inst">${lbl}<small>ECB</small></td><td colspan="7" class="skel">Live data unavailable</td></tr>`;
         const chg = d.prev ? (d.cur - d.prev) / d.prev * 100 : 0; const dir = dirOf(chg);
-        return `<tr><td class="inst">${lbl}<small>${d.derived ? "derived" : "ECB"}</small></td><td class="val">${dp === 4 ? fmt4(d.cur) : fmt2(d.cur)}</td><td class="val" style="color:var(--text-mute)">${dp === 4 ? fmt4(d.prev) : fmt2(d.prev)}</td><td class="val ch ${dir === 'up' ? 'pos' : dir === 'down' ? 'neg' : 'flat'}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}</td><td class="dir ch ${dir === 'up' ? 'pos' : dir === 'down' ? 'neg' : 'flat'}">${arrow(dir)}</td><td class="spark-cell">${sparkline(d.hist, dir)}</td><td class="src-cell">${esc(fmtDate(d.date))}</td><td class="src-cell"><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB</a></td></tr>`;
+        return `<tr><td class="inst">${lbl}<small>${d.derived ? "derived" : "ECB"}</small></td><td class="val">${dp === 6 ? d.cur.toFixed(6) : dp === 4 ? fmt4(d.cur) : fmt2(d.cur)}</td><td class="val" style="color:var(--text-mute)">${dp === 6 ? d.prev.toFixed(6) : dp === 4 ? fmt4(d.prev) : fmt2(d.prev)}</td><td class="val ch ${dir === 'up' ? 'pos' : dir === 'down' ? 'neg' : 'flat'}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}</td><td class="dir ch ${dir === 'up' ? 'pos' : dir === 'down' ? 'neg' : 'flat'}">${arrow(dir)}</td><td class="spark-cell">${sparkline(d.hist, dir)}</td><td class="src-cell">${esc(fmtDate(d.date))}</td><td class="src-cell"><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">ECB</a></td></tr>`;
       }).join("") + `</tbody></table>`;
   }
 
   function renderMacroKpis() {
     const k = (id) => MACRO.yields[id] ? { v: fmt2(MACRO.yields[id].cur), ch: (MACRO.yields[id].cur - MACRO.yields[id].prev) * 100, u: "bp", src: id.startsWith("US") ? "Treasury" : "ECB" } : null;
-    const f = (id) => MACRO.fx[id] ? { v: fmt4(MACRO.fx[id].cur), ch: MACRO.fx[id].prev ? (MACRO.fx[id].cur - MACRO.fx[id].prev) / MACRO.fx[id].prev * 100 : 0, u: "%", src: "ECB" } : null;
+    const f = (id) => MACRO.fx[id] ? { v: id === "INRUSD" ? MACRO.fx[id].cur.toFixed(6) : fmt4(MACRO.fx[id].cur), ch: MACRO.fx[id].prev ? (MACRO.fx[id].cur - MACRO.fx[id].prev) / MACRO.fx[id].prev * 100 : 0, u: "%", src: MACRO.fx[id].derived ? "ECB cross-rate" : "ECB" } : null;
     const g = (id) => MACRO.metals[id] ? { v: "$" + fmt2(MACRO.metals[id].cur), ch: null, u: "", src: "gold-api" } : null;
     const cards = [
       { l: "US 10Y", d: k("US10Y") },
@@ -267,6 +280,7 @@
       { l: "GBP / USD", d: f("GBPUSD") },
       { l: "Gold", d: g("XAU") },
       { l: "EUR / GBP", d: f("EURGBP") },
+      { l: "INR / USD", d: f("INRUSD") },
     ];
     el("macroKpis").innerHTML = cards.map((c) => {
       if (!c.d) return `<div class="kpi"><div class="kpi-label">${c.l}</div><div class="kpi-value" style="color:var(--text-mute)">—</div><div class="kpi-sub">unavailable</div></div>`;
